@@ -52,7 +52,6 @@
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; max-width: none; padding: 0;
     }
-    #hero-canvas { position:absolute; inset:0; width:100%; height:100%; }
     .hero-content {
       position: relative; z-index: 2;
       max-width: 700px; padding: 0 2rem;
@@ -114,6 +113,8 @@
       display:flex; align-items:center; justify-content:center;
     }
     .carousel-slide img { width:100%; height:100%; object-fit:cover; display:block; }
+    .carousel.path-tracer-carousel { height:auto; aspect-ratio:16 / 9; }
+    .path-tracer-carousel .carousel-slide img { object-fit:contain; }
     /* placeholder shown when no images */
     .carousel-placeholder {
       display:flex; flex-direction:column; align-items:center; gap:10px;
@@ -171,7 +172,7 @@
     .project-link svg { width:14px; height:14px; }
 
     /* Small project cards */
-    .projects-small { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem; }
+    .projects-small { display:grid; grid-template-columns:1fr; gap:1rem; margin-top:1rem; }
     .project-card-sm { background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; transition:border-color 0.25s, transform 0.2s; }
     .project-card-sm:hover { border-color:var(--border-hover); transform:translateY(-2px); }
     .project-card-sm .project-title { font-size:1rem; margin-bottom:0.5rem; }
@@ -207,6 +208,56 @@
     }
     @media (max-width:480px) { .skills-grid { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion:reduce) { *, canvas { animation:none !important; transition-duration:0.01ms !important; } }
+
+    /* Cinematic hero */
+    .hero-cinematic { margin-top:60px; justify-content:flex-start; min-height:min(730px,85vh); max-width:none; padding:4.5rem 2.5rem; background:#100f19; isolation:isolate; }
+    .hero-backdrops { position:absolute; z-index:-2; inset:0; pointer-events:none; }
+    .hero-backdrops img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 46%; opacity:0; transition:opacity 1s ease-in-out; }
+    .hero-backdrops img.active { opacity:1; }
+    .motion-toggle { display:inline-flex; gap:7px; align-items:center; color:#edf2f7; border:1px solid rgba(255,255,255,.18); border-radius:8px; background:rgba(12,17,32,.82); padding:.45rem .7rem; font:500 12px 'Inter',sans-serif; cursor:pointer; }
+    .motion-toggle:hover { background:#263149; }
+    .motion-toggle:focus-visible,.carousel-dot:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .carousel-autoplay { position:absolute; top:10px; left:12px; z-index:4; }
+    .carousel-dot { border:0; padding:0; }
+    .carousel-dot:focus-visible { outline-offset:4px; }
+    .hero-cinematic::after { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgba(9,13,22,.98) 0%,rgba(9,13,22,.87) 29%,rgba(9,13,22,.39) 64%,rgba(9,13,22,.10) 100%),linear-gradient(0deg,#0c1120 0%,transparent 25%); }
+    .hero-cinematic .hero-content { width:min(83vw,1150px); max-width:1150px; margin:auto; padding:0; text-align:left; }
+    .hero-cinematic .hero-name { font-size:clamp(2.8rem,6.5vw,5.6rem); letter-spacing:-.045em; margin:0 0 1rem; line-height:1.02; max-width:580px; }
+    .hero-cinematic .hero-title { font-size:clamp(1rem,2vw,1.35rem); line-height:1.5; max-width:480px; color:#d0d9e6; margin-bottom:1.7rem; }
+    .hero-cinematic .hero-label { color:#efbd77; font-size:12px; letter-spacing:.09em; margin-bottom:1.25rem; }
+    .hero-cinematic .hero-ctas { justify-content:flex-start; gap:.65rem; }
+    .hero-cinematic .btn { min-height:42px; font-size:14px; }
+
+    /* Full-width star field behind the project content. */
+    .projects-area { position:relative; isolation:isolate; }
+    .projects-particle-layer { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:clip; }
+    #projects-canvas { display:block; position:sticky; top:0; width:100%; height:100vh; }
+    #projects { max-width:1600px; width:95%; position:relative; }
+    .projects-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:1.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .projects-heading .section-title { margin-bottom:0; }
+    #projects .projects-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; align-items:stretch; }
+    #projects .project-card { min-width:0; background:rgba(19,25,41,.94); }
+    #projects .carousel { height:auto; aspect-ratio:16 / 9; }
+    #projects .carousel-slide img { object-fit:contain; }
+    #projects .project-body { flex:1; }
+    #projects .project-links { margin-top:auto; }
+    #projects .project-desc { overflow-wrap:anywhere; }
+    #projects .project-card-sm { background:rgba(19,25,41,.94); }
+    #projects .project-body { padding:1.5rem; }
+    #projects .project-title { font-size:1.2rem; }
+    #projects,#about,#skills,#contact,[id$="-project"] { scroll-margin-top:70px; }
+    @media(max-width:850px) {
+      .hero-cinematic { padding:3rem 1.25rem; min-height:520px; }
+      .hero-cinematic::after { background:linear-gradient(90deg, rgba(9,13,22,.92),rgba(9,13,22,.55)),linear-gradient(0deg,#0c1120,transparent 28%); }
+      #projects { width:100%; padding-inline:1.25rem; }
+      #projects .projects-grid { grid-template-columns:minmax(0,1fr); }
+    }
+    @media(max-width:490px) {
+      .hero-cinematic .hero-content { width:100%; }
+      .projects-heading { gap:1rem; }
+      #projects .project-body { padding:1.15rem; }
+    }
+    @media(prefers-reduced-motion:reduce) { #projects-canvas { scroll-behavior:auto; } }
   </style>
 </head>
 <body>
@@ -221,26 +272,22 @@
   </ul>
 </nav>
 
-<!-- ── HERO ── -->
-<section class="hero" id="home">
-  <canvas id="hero-canvas"></canvas>
-  <div class="hero-content">
-    <div class="hero-label">// Aspiring Graphics Programmer</div>
-    <h1 class="hero-name">Siddharth<br>Sondhi</h1>
-    <p class="hero-title">Projects Portfolio</p>
-    <div class="hero-ctas">
-      <a href="#projects" class="btn btn-primary">View Projects</a>
-      <a href="https://github.com/SiddharthSondhi" target="_blank" class="btn btn-outline">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-        GitHub
-      </a>
-      <a href="https://www.linkedin.com/in/siddharth-sondhi" target="_blank" class="btn btn-outline">LinkedIn</a>
-      <a href="Resume.pdf" class="btn btn-outline">Résumé</a>
-    </div>
+<section class="hero hero-cinematic" id="home">
+  <div class="hero-backdrops" aria-hidden="true">
+    <img class="active" src="images/path-tracer/Spiral Tunnel.png" alt="" fetchpriority="high">
+    <img src="images/path-tracer/Fractal Spheres.png" alt="" decoding="async">
+    <img src="images/path-tracer/Sphere Spiral.png" alt="" decoding="async">
   </div>
-  <div class="scroll-indicator">
-    <span>scroll</span>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  <div class="hero-content">
+    <div class="hero-label">Graphics &amp; Simulation Programming</div>
+    <h1 class="hero-name">Siddharth<br>Sondhi</h1>
+    <p class="hero-title">C++ projects in real-time rendering, path tracing, and simulation.</p>
+    <div class="hero-ctas">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="https://github.com/SiddharthSondhi" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+        <a href="https://www.linkedin.com/in/siddharth-sondhi" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+        <a href="Resume.pdf" class="btn btn-outline">Résumé</a>
+      </div>
   </div>
 </section>
 
@@ -281,17 +328,24 @@
      4. Left/right arrows and dots appear automatically once images are added.
      If data-images is empty ([]) the placeholder graphic shows instead.
 ══════════════════════════════════════════════════════ -->
+<div class="projects-area">
+  <div class="projects-particle-layer" aria-hidden="true"><canvas id="projects-canvas"></canvas></div>
 <section id="projects">
-  <div class="section-eyebrow">Work</div>
-  <h2 class="section-title">Projects</h2>
+  <div class="projects-heading">
+    <div>
+      <div class="section-eyebrow">Work</div>
+      <h2 class="section-title">Projects</h2>
+    </div>
+
+  </div>
 
   <div class="projects-grid">
 
     <!-- ── OpenGL Renderer ── -->
-    <div class="project-card featured">
+    <div class="project-card featured" id="renderer-project">
       <!-- UPDATE data-images once you have screenshots:
            data-images='["images/renderer/1.jpg","images/renderer/2.jpg"]' -->
-      <div class="carousel" data-images='["images/renderer/PBR1.gif","images/renderer/PBR2.gif","images/renderer/deferred1.png","images/renderer/deferred2.png","images/renderer/SSAO.gif", "images/renderer/planet-scene.gif", "images/renderer/directional-shadows.gif","images/renderer/phong-lighting.gif", "images/renderer/depth-shader.gif","images/renderer/post-proc.gif","images/renderer/bunny.gif"]'>
+      <div class="carousel" data-images='["images/renderer/directional-shadows.gif", "images/renderer/PBR1.gif", "images/renderer/PBR2.gif", "images/renderer/deferred1.png", "images/renderer/deferred2.png", "images/renderer/SSAO.gif", "images/renderer/planet-scene.gif", "images/renderer/phong-lighting.gif", "images/renderer/depth-shader.gif", "images/renderer/post-proc.gif", "images/renderer/bunny.gif"]'>
         <!-- carousel content injected by JS -->
       </div>
       <div class="project-body">
@@ -318,8 +372,28 @@
       </div>
     </div>
 
+    <!-- ── CPU Path Tracer ── -->
+    <div class="project-card" id="path-tracer-project">
+      <div class="carousel path-tracer-carousel" data-images='["images/path-tracer/Sphere Spiral.png", "images/path-tracer/DoF Spheres.png", "images/path-tracer/Fractal Spheres.png", "images/path-tracer/Spiral Tunnel.png", "images/path-tracer/Glass Sphere.png", "images/path-tracer/Metal Spheres.png"]'>
+      </div>
+      <div class="project-body">
+        <h3 class="project-title">CPU Path Tracer</h3>
+        <p class="project-desc">
+          CPU-based path tracer built in C++ using Monte Carlo sampling and recursive ray scattering.
+          Features diffuse, metallic, and transparent dielectric materials, reflections and refractions,
+          stochastic anti-aliasing, and depth of field. Accelerates ray-object intersection tests using
+          a bounding volume hierarchy (BVH) with longest-axis splitting and ray-AABB intersection tests.
+          Developed as a work in progress while following the Ray Tracing in One Weekend book series.
+        </p>
+        <div class="project-tags">
+          <span class="tag amber">C++</span><span class="tag blue">Path Tracing</span><span class="tag blue">BVH</span>
+          <span class="tag">Monte Carlo Sampling</span><span class="tag">Depth of Field</span><span class="tag">GLM</span>
+        </div>
+      </div>
+    </div>
+
     <!-- ── Galaxy Simulation ── -->
-    <div class="project-card">
+    <div class="project-card" id="galaxy-project">
       <!-- UPDATE data-images once you have screenshots:
            data-images='["images/galaxy/1.jpg","images/galaxy/2.jpg"]' -->
       <div class="carousel" data-images='["images/galaxy-sim/1.gif", "images/galaxy-sim/2.gif", "images/galaxy-sim/3.gif"]'>
@@ -375,7 +449,7 @@
 
   </div>
 
-  <!-- Small cards: Ray Marcher + Ray Tracer -->
+  <!-- Small card: Ray Marcher -->
   <div class="projects-small">
     <div class="project-card-sm">
       <h3 class="project-title">Ray Marcher</h3>
@@ -390,22 +464,9 @@
         </a>
       </div> -->
     </div>
-
-    <div class="project-card-sm">
-      <h3 class="project-title">Recursive Ray Tracer</h3>
-      <p class="project-desc">CPU ray tracer with reflections, refractions, and shadows. Implements Phong shading and multi bounce recursive rays to produce realistic images. Built in C++.</p>
-      <div class="project-tags" style="margin-bottom:.85rem;">
-        <span class="tag amber">C++</span><span class="tag blue">Ray Tracing</span><span class="tag blue">Phong Shading</span>
-      </div>
-      <!-- <div class="project-links">
-        <a href="https://github.com/SiddharthSondhi" target="_blank" class="project-link">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-          Source Code
-        </a>
-      </div> -->
-    </div>
   </div>
 </section>
+</div>
 
 <hr class="divider">
 
@@ -457,155 +518,229 @@
 
 <!-- ══ CAROUSEL JS ══ -->
 <script>
-document.querySelectorAll('.carousel').forEach(function(el) {
-  var images = JSON.parse(el.getAttribute('data-images') || '[]');
-
-  if (!images.length) {
-    el.innerHTML = '<div class="carousel-placeholder">' +
-      '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>' +
-      '<span>Screenshots coming soon</span>' +
-      '<span style="opacity:.45;font-size:10px;">add paths to data-images attribute</span>' +
-      '</div>';
-    return;
-  }
-
-  var idx = 0;
-
-  // build track
-  var track = document.createElement('div');
-  track.className = 'carousel-track';
-  images.forEach(function(src) {
-    var slide = document.createElement('div');
-    slide.className = 'carousel-slide';
-    var img = document.createElement('img');
-    img.src = src; img.alt = '';
-    slide.appendChild(img);
-    track.appendChild(slide);
-  });
-  el.appendChild(track);
-
-  // counter
-  var counter = document.createElement('div');
-  counter.className = 'carousel-counter';
-  el.appendChild(counter);
-
-  // dots
-  var dotsEl = document.createElement('div');
-  dotsEl.className = 'carousel-dots';
-  images.forEach(function(_, i) {
-    var d = document.createElement('div');
-    d.className = 'carousel-dot' + (i === 0 ? ' active' : '');
-    d.addEventListener('click', function() { go(i); });
-    dotsEl.appendChild(d);
-  });
-  el.appendChild(dotsEl);
-
-  // arrows
-  function mkBtn(cls, pathD) {
-    var b = document.createElement('button');
-    b.className = 'carousel-btn ' + cls;
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="' + pathD + '"/></svg>';
-    return b;
-  }
-  var prev = mkBtn('prev', 'M15 18l-6-6 6-6');
-  var next = mkBtn('next', 'M9 18l6-6-6-6');
-  el.appendChild(prev); el.appendChild(next);
-
-  function update() {
-    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    counter.textContent = (idx + 1) + ' / ' + images.length;
-    dotsEl.querySelectorAll('.carousel-dot').forEach(function(d, i) {
-      d.classList.toggle('active', i === idx);
-    });
-    prev.toggleAttribute('hidden', idx === 0);
-    next.toggleAttribute('hidden', idx === images.length - 1);
-  }
-
-  function go(n) { idx = Math.max(0, Math.min(images.length - 1, n)); update(); }
-  prev.addEventListener('click', function() { go(idx - 1); });
-  next.addEventListener('click', function() { go(idx + 1); });
-
-  // hide counter/dots if only one image
-  if (images.length < 2) { counter.hidden = true; dotsEl.style.display = 'none'; }
-
-  update();
-});
-</script>
-
-<!-- ══ PARTICLE BACKGROUND JS ══ -->
-<script>
 (function(){
-  const canvas = document.getElementById('hero-canvas');
-  const ctx    = canvas.getContext('2d');
-  let W, H;
-
-  let canvasRect = { left:0, top:0 };
-  function updateRect(){ canvasRect = canvas.getBoundingClientRect(); }
-
-  const mouse = { x:-9999, y:-9999 };
-  window.addEventListener('mousemove', e => { mouse.x = e.clientX - canvasRect.left; mouse.y = e.clientY - canvasRect.top; });
-  window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
-  window.addEventListener('scroll', updateRect, { passive:true });
-
-  const REPEL_R = 110, REPEL_F = 0.012;
-  const TIERS = [
-    { n:22,  r:[3.5,5.5], spd:0.018, a:[0.25,0.45], amber:false },
-    { n:75,  r:[1.4,2.6], spd:0.042, a:[0.18,0.35], amber:false },
-    { n:180, r:[0.5,1.2], spd:0.075, a:[0.10,0.22], amber:false },
-    { n:18,  r:[1.5,3.0], spd:0.030, a:[0.30,0.55], amber:true  },
-  ];
-
-  function rand(a,b){ return a+Math.random()*(b-a); }
-  let particles=[];
-
-  function init(){
-    const hero = canvas.parentElement;
-    W = canvas.width  = hero.offsetWidth;
-    H = canvas.height = hero.offsetHeight;
-    updateRect();
-    particles=[];
-    for(const tier of TIERS){
-      for(let i=0;i<tier.n;i++){
-        const r=rand(tier.r[0],tier.r[1]);
-        particles.push({
-          x:rand(0,W), y:rand(0,H),
-          vx:(Math.random()-.5)*tier.spd, vy:(Math.random()-.5)*tier.spd,
-          r, wobX:rand(0,Math.PI*2), wobY:rand(0,Math.PI*2),
-          wobSpd:rand(0.00025,0.0007), wobAmp:rand(0.18,0.55),
-          alpha:rand(tier.a[0],tier.a[1]), amber:tier.amber, large:r>3,
-        });
-      }
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  // GIF duration is measured from original frame-delay metadata, plus a short buffer.
+  const gifDuration={"images/galaxy-sim/1.gif":7220,"images/galaxy-sim/2.gif":8750,"images/galaxy-sim/3.gif":13750,"images/renderer/PBR1.gif":5000,"images/renderer/PBR2.gif":5000,"images/renderer/SSAO.gif":7750,"images/renderer/bunny.gif":5000,"images/renderer/depth-shader.gif":8480,"images/renderer/directional-shadows.gif":9750,"images/renderer/phong-lighting.gif":6220,"images/renderer/planet-scene.gif":9280,"images/renderer/post-proc.gif":8080};
+  const galleries=[];
+  let active=null,timer=0,revision=0;
+  const PLAY='▶',PAUSE='Ⅱ';
+  function stop(){
+    revision++;
+    if(timer){clearTimeout(timer);timer=0;}
+  }
+  function refreshControls(){
+    galleries.forEach(g=>{
+      if(!g.playButton)return;
+      const playing=g===active && !g.paused && g.visible && !document.hidden;
+      g.playButton.textContent=playing?PAUSE:PLAY;
+      g.playButton.setAttribute('aria-label',(playing?'Pause':'Play')+' gallery: '+g.title);
+      g.playButton.title=playing?'Pause auto-advance':'Play auto-advance';
+    });
+  }
+  function canPlay(g){return g===active && g.visible && !g.paused && !document.hidden && g.images.length>1;}
+  function schedule(){
+    stop();refreshControls();
+    const g=active;
+    if(!g||!canPlay(g))return;
+    const ticket=revision, img=g.slides[g.idx].querySelector('img');
+    const advance=()=>{
+      if(ticket!==revision||!canPlay(g))return;
+      const ms=gifDuration[g.images[g.idx]]||5000;
+      timer=setTimeout(()=>{
+        if(ticket===revision&&canPlay(g)){g.go((g.idx+1)%g.images.length);schedule();}
+      },ms);
+    };
+    // Count dwell time after the visible asset finishes loading.
+    if(img.complete)advance();
+    else {
+      img.addEventListener('load',advance,{once:true});
+      img.addEventListener('error',advance,{once:true});
     }
   }
+  function select(g){
+    if(active===g)return;
+    active=g;schedule();
+  }
 
-  window.addEventListener('resize', init);
-  window.addEventListener('load', init);
+  document.querySelectorAll('.carousel').forEach(el=>{
+    const images=JSON.parse(el.getAttribute('data-images')||'[]');
+    if(!images.length){el.innerHTML='<div class="carousel-placeholder">Screenshots coming soon</div>';return;}
+    const card=el.closest('.project-card');
+    const g={el,card,images,idx:0,slides:[],dots:[],visible:false,paused:reduced.matches,title:card.querySelector('.project-title').textContent.trim()};
+    galleries.push(g);
+    const track=document.createElement('div');track.className='carousel-track';
+    images.forEach(src=>{
+      const slide=document.createElement('div');slide.className='carousel-slide';
+      const img=document.createElement('img');img.src=src;img.alt=src.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');img.loading='lazy';
+      slide.appendChild(img);track.appendChild(slide);g.slides.push(slide);
+    });
+    el.appendChild(track);
+    const counter=document.createElement('div');counter.className='carousel-counter';el.appendChild(counter);
+    const dotsEl=document.createElement('div');dotsEl.className='carousel-dots';
+    images.forEach((_,i)=>{
+      const d=document.createElement('button');d.type='button';d.className='carousel-dot';d.setAttribute('aria-label','Show image '+(i+1));
+      d.addEventListener('click',()=>{select(g);g.go(i);schedule();});
+      dotsEl.appendChild(d);g.dots.push(d);
+    });
+    el.appendChild(dotsEl);
+    function mkBtn(cls,pathD){
+      const b=document.createElement('button');b.type='button';b.className='carousel-btn '+cls;
+      b.setAttribute('aria-label',cls==='prev'?'Previous image':'Next image');
+      b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="'+pathD+'"/></svg>';
+      return b;
+    }
+    const prev=mkBtn('prev','M15 18l-6-6 6-6'),next=mkBtn('next','M9 18l6-6-6-6');
+    el.appendChild(prev);el.appendChild(next);
 
-  function draw(){
+    g.go=n=>{
+      g.idx=Math.max(0,Math.min(images.length-1,n));
+      track.style.transform='translateX(-'+(g.idx*100)+'%)';
+      counter.textContent=(g.idx+1)+' / '+images.length;
+      g.slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',String(i!==g.idx)));
+      g.slides[g.idx].querySelector('img').loading='eager';
+      g.dots.forEach((d,i)=>{d.classList.toggle('active',i===g.idx);d.setAttribute('aria-current',String(i===g.idx));});
+      prev.toggleAttribute('hidden',g.idx===0);next.toggleAttribute('hidden',g.idx===images.length-1);
+    };
+    prev.addEventListener('click',()=>{select(g);g.go(g.idx-1);schedule();});
+    next.addEventListener('click',()=>{select(g);g.go(g.idx+1);schedule();});
+    if(images.length>1){
+      const play=document.createElement('button');play.type='button';play.className='motion-toggle carousel-autoplay';
+      g.playButton=play;el.appendChild(play);
+      play.addEventListener('click',()=>{
+        const wasPlaying=canPlay(g);
+        active=g;g.paused=wasPlaying;schedule();
+      });
+    }else{counter.hidden=true;dotsEl.style.display='none';}
+    card.addEventListener('pointerenter',()=>select(g));
+    card.addEventListener('pointerdown',()=>select(g));
+    card.addEventListener('focusin',()=>select(g));
+    g.go(0);
+  });
+
+  // Automatically choose the first visible gallery initially. Thereafter only the
+  // last hovered/focused/tapped gallery advances, and pauses while it is offscreen.
+  const observer=new IntersectionObserver(entries=>{
+    let changed=false;
+    entries.forEach(entry=>{
+      const g=galleries.find(item=>item.el===entry.target);
+      const visible=entry.isIntersecting&&entry.intersectionRatio>=.25;
+      if(g.visible!==visible){g.visible=visible;if(g===active)changed=true;}
+    });
+    if(!active){
+      const first=galleries.find(g=>g.visible);
+      if(first){select(first);return;}
+    }
+    if(changed)schedule();
+  },{threshold:[0,.25]});
+  galleries.forEach(g=>observer.observe(g.el));
+  document.addEventListener('visibilitychange',schedule);
+  reduced.addEventListener('change',()=>{galleries.forEach(g=>g.paused=reduced.matches);schedule();});
+  refreshControls();
+})();
+</script>
+
+<!-- ══ PROJECT PARTICLE BACKGROUND JS ══ -->
+<script>
+(function(){
+  const canvas = document.getElementById('projects-canvas');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const REPEL_R = 110, REPEL_F = 0.012;
+  // Roughly 50% more particles than the original hero at a desktop viewport.
+  const TIERS = [
+    { n:34,  r:[3.5,5.5], spd:0.018, a:[0.25,0.45], amber:false },
+    { n:110, r:[1.4,2.6], spd:0.042, a:[0.18,0.35], amber:false },
+    { n:265, r:[0.5,1.2], spd:0.075, a:[0.10,0.22], amber:false },
+    { n:30,  r:[1.5,3.0], spd:0.030, a:[0.30,0.55], amber:true  },
+  ];
+  let W=0,H=0,particles=[],frame=0,visible=false;
+  const mouse={x:-9999,y:-9999};
+  function rand(a,b){ return a+Math.random()*(b-a); }
+  function init(){
+    W=canvas.clientWidth; H=canvas.clientHeight;
+    const scale=Math.min(window.devicePixelRatio || 1,2);
+    canvas.width=Math.round(W*scale); canvas.height=Math.round(H*scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+    const density=Math.max(.32,Math.min(1.8,(W*H)/(1350*850)));
+    particles=[];
+    for(const tier of TIERS){
+      for(let i=0;i<Math.round(tier.n*density);i++){
+        const r=rand(tier.r[0],tier.r[1]);
+        particles.push({x:rand(0,W),y:rand(0,H),vx:(Math.random()-.5)*tier.spd,vy:(Math.random()-.5)*tier.spd,
+          r,wobX:rand(0,Math.PI*2),wobY:rand(0,Math.PI*2),wobSpd:rand(.00025,.0007),wobAmp:rand(.18,.55),
+          alpha:rand(tier.a[0],tier.a[1]),amber:tier.amber,large:r>3});
+      }
+    }
+    render(false);
+  }
+  function render(animate){
     ctx.clearRect(0,0,W,H);
+    const rect=canvas.getBoundingClientRect(),mx=mouse.x-rect.left,my=mouse.y-rect.top;
     for(const p of particles){
-      p.wobX+=p.wobSpd; p.wobY+=p.wobSpd*1.3;
-      const wx=Math.sin(p.wobX)*p.wobAmp, wy=Math.cos(p.wobY)*p.wobAmp;
-      const dx=p.x-mouse.x, dy=p.y-mouse.y, dist=Math.sqrt(dx*dx+dy*dy);
-      let rx=0,ry=0;
-      if(dist<REPEL_R&&dist>0.1){ const f=(1-dist/REPEL_R)*REPEL_F; rx=(dx/dist)*f*60; ry=(dy/dist)*f*60; }
-      p.x+=p.vx+wx*0.012+rx; p.y+=p.vy+wy*0.012+ry;
-      if(p.x<-10)p.x=W+10; if(p.x>W+10)p.x=-10;
-      if(p.y<-10)p.y=H+10; if(p.y>H+10)p.y=-10;
+      if(animate){
+        p.wobX+=p.wobSpd; p.wobY+=p.wobSpd*1.3;
+        const wx=Math.sin(p.wobX)*p.wobAmp, wy=Math.cos(p.wobY)*p.wobAmp;
+        const dx=p.x-mx,dy=p.y-my,dist=Math.sqrt(dx*dx+dy*dy);
+        let rx=0,ry=0;
+        if(dist<REPEL_R&&dist>.1){const f=(1-dist/REPEL_R)*REPEL_F;rx=(dx/dist)*f*60;ry=(dy/dist)*f*60;}
+        p.x+=p.vx+wx*.012+rx;p.y+=p.vy+wy*.012+ry;
+        if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+        if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+      }
       const [cr,cg,cb]=p.amber?[232,160,69]:[180,210,255];
       if(p.large){
         const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4.5);
-        g.addColorStop(0,`rgba(${cr},${cg},${cb},${p.alpha*0.9})`);
-        g.addColorStop(0.35,`rgba(${cr},${cg},${cb},${p.alpha*0.25})`);
+        g.addColorStop(0,`rgba(${cr},${cg},${cb},${p.alpha*.9})`);
+        g.addColorStop(.35,`rgba(${cr},${cg},${cb},${p.alpha*.25})`);
         g.addColorStop(1,`rgba(${cr},${cg},${cb},0)`);
         ctx.beginPath();ctx.arc(p.x,p.y,p.r*4.5,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
       }
       ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
       ctx.fillStyle=`rgba(${cr},${cg},${cb},${p.alpha})`;ctx.fill();
     }
-    requestAnimationFrame(draw);
   }
-  draw();
+  function loop(){
+    frame=0;
+    if(!visible||reduced.matches||document.hidden)return;
+    render(true);frame=requestAnimationFrame(loop);
+  }
+  function updateAnimation(){
+    if(frame){cancelAnimationFrame(frame);frame=0;}
+    if(visible&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(loop);
+    else render(false);
+  }
+  window.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;},{passive:true});
+  window.addEventListener('pointerout',e=>{if(!e.relatedTarget){mouse.x=-9999;mouse.y=-9999;}});
+  window.addEventListener('resize',init,{passive:true});
+  document.addEventListener('visibilitychange',updateAnimation);
+  reduced.addEventListener('change',updateAnimation);
+  init();
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;updateAnimation();}).observe(canvas);
+})();
+</script>
+<script>
+(function(){
+  const hero=document.getElementById('home');
+  const slides=Array.from(hero.querySelectorAll('.hero-backdrops img'));
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let idx=0,paused=reduced.matches,visible=false,timer=0;
+  function schedule(){
+    clearTimeout(timer);
+    if(paused||!visible||document.hidden)return;
+    timer=setTimeout(()=>{
+      const next=(idx+1)%slides.length;
+      // Leave the current background in place if the next image has not loaded.
+      if(slides[next].complete && slides[next].naturalWidth){
+        slides[idx].classList.remove('active');idx=next;slides[idx].classList.add('active');
+      }
+      schedule();
+    },7000);
+  }
+  document.addEventListener('visibilitychange',schedule);
+  reduced.addEventListener('change',()=>{paused=reduced.matches;schedule();});
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule();},{threshold:.1}).observe(hero);
+  schedule();
 })();
 </script>
 </body>
